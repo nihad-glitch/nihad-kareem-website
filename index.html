@@ -274,6 +274,12 @@ aspect-ratio:16/9
 html{scroll-behavior:auto}
 .post-card{transition:none}
 }
+.nak-card{display:flex;align-items:center;gap:18px;margin:20px 0;padding:20px;border:2px solid var(--gold);border-radius:18px;background:linear-gradient(135deg,#1264a3,#0b2f57);color:#fff;box-shadow:0 10px 26px #101d3533;transition:transform .2s}
+.nak-card:hover{transform:translateY(-2px)}
+.nak-card img{flex:none;width:84px;height:84px;border-radius:18px;object-fit:cover}
+.nak-body{display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-width:0}
+.nak-body strong{font-size:24px;line-height:1.3}
+.nak-btn{background:var(--gold);color:var(--navy);font-weight:800;border-radius:9px;padding:5px 22px;margin-top:4px}
 </style>
 </head>
 
@@ -305,6 +311,16 @@ html{scroll-behavior:auto}
 </header>
 
 <main>
+<div class="wrap">
+<a class="nak-card" href="https://nakhelp-nihad.pages.dev/" target="_blank" rel="noopener">
+<img src="assets/nakhelp-logo.png" alt="NAK Help" width="84" height="84">
+<span class="nak-body">
+<strong>NAK Help</strong>
+<span data-i18n="nakText">یارمەتی خۆڕایی: نەخۆشخانە، پۆلیس، پەناگە، دەرمانخانە و ژمارەی فریاکەوتن</span>
+<span class="nak-btn" data-i18n="nakButton">بیکەرەوە</span>
+</span>
+</a>
+</div>
 <section class="hero" id="home">
 <div class="wrap hero-grid">
 <div>
@@ -398,7 +414,6 @@ html{scroll-behavior:auto}
 </a><br>
 
 <small>© <span id="year"></span> Nihad Aras Kareem</small>
-<br><a href="https://nakhelp-nihad.pages.dev/" target="_blank" rel="noopener">NAK Help – یارمەتی خۆڕایی</a>
 </div>
 </footer>
 
@@ -776,6 +791,8 @@ ar:[
 
 const translations={
 ku:{
+nakText:"یارمەتی خۆڕایی: نەخۆشخانە، پۆلیس، پەناگە، دەرمانخانە و ژمارەی فریاکەوتن",
+nakButton:"بیکەرەوە",
 navHome:"سەرەکی",
 navArticles:"وتارەکان",
 navTopics:"بەشەکان",
@@ -804,6 +821,8 @@ footer:"ماڵپەڕی سەربەخۆی هەواڵ و ڕاڤەکاری سیاس�
 facebookBtn:"لە فەیسبووک فۆڵۆم بکە"
 },
 en:{
+nakText:"Free help: hospitals, police, shelters, pharmacies and emergency numbers",
+nakButton:"Open",
 navHome:"Home",
 navArticles:"Articles",
 navTopics:"Sections",
@@ -832,6 +851,8 @@ footer:"Independent news and political commentary",
 facebookBtn:"Follow me on Facebook"
 },
 ar:{
+nakText:"مساعدة مجانية: المستشفيات والشرطة والإيواء والصيدليات وأرقام الطوارئ",
+nakButton:"افتح",
 navHome:"الرئيسية",
 navArticles:"المقالات",
 navTopics:"الأقسام",
