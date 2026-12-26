@@ -69,6 +69,7 @@ letter-spacing:2px;
 color:#cbd5e1
 }
 .tools{display:flex;gap:7px}
+.nav-link{font-size:14px;font-weight:700}
 .tools button,nav button{
 border:0;
 background:transparent;
@@ -285,6 +286,9 @@ html{scroll-behavior:auto}
 .nak-body strong{font-size:14px}
 .nak-body span[data-i18n="nakText"]{grid-column:1;font-size:11px;color:#dce8f6}
 .nak-btn{grid-column:2;grid-row:1/span 2;background:var(--gold);color:var(--navy);font-size:12px;font-weight:800;border-radius:7px;padding:3px 10px}
+.search{width:100%;font:inherit;padding:12px 16px;margin-bottom:18px;border:1px solid #d5dae2;border-radius:10px;background:#fff;color:var(--ink)}
+.search:focus{outline:3px solid var(--gold);outline-offset:1px}
+.more-link{display:inline-block;margin-top:8px;color:var(--gold);font-weight:800}
 </style>
 <script type="application/ld+json">
 {
@@ -349,6 +353,7 @@ html{scroll-behavior:auto}
 <button type="button" data-scroll="topics" data-i18n="navTopics">بەشەکان</button>
 <button type="button" data-scroll="about" data-i18n="navAbout">دەربارە</button>
 <button type="button" data-scroll="contact" data-i18n="navContact">پەیوەندی</button>
+<a class="nav-link" href="send.html" data-page="send.html" data-i18n="navSend">ناردنی بابەت</a>
 </nav>
 </div>
 </header>
@@ -381,7 +386,9 @@ html{scroll-behavior:auto}
 <h2 data-i18n="latestTitle">نوێترین وتارەکان</h2>
 <span class="kicker">ARTICLES</span>
 </div>
+<input type="search" id="search" class="search" autocomplete="off" placeholder="گەڕان لە وتارەکاندا…" aria-label="گەڕان لە وتارەکاندا…">
 <div class="post-list" id="postList"></div>
+<p id="noResults" class="notice" data-i18n="noResults" hidden>هیچ وتارێک نەدۆزرایەوە.</p>
 </section>
 
 <section class="section wrap" id="topics">
@@ -418,6 +425,7 @@ html{scroll-behavior:auto}
 <div class="about">
 <strong data-i18n="aboutName">نیهاد ئاراس کەریم</strong>
 <p data-i18n="aboutText">نووسەر و ڕاڤەکاری سیاسی. ئەم ماڵپەڕە شوێنێکە بۆ پێشکەشکردنی هەواڵ، وتار و شیکردنەوە بە زمانی کوردی، ئینگلیزی و عەرەبی.</p>
+<a class="more-link" href="about.html" data-page="about.html" data-i18n="aboutMore">زیاتر دەربارەم ←</a>
 </div>
 </section>
 
@@ -864,6 +872,10 @@ navArticles:"وتارەکان",
 navTopics:"بەشەکان",
 navAbout:"دەربارە",
 navContact:"پەیوەندی",
+navSend:"ناردنی بابەت",
+aboutMore:"زیاتر دەربارەم ←",
+noResults:"هیچ وتارێک نەدۆزرایەوە.",
+searchHint:"گەڕان لە وتارەکاندا…",
 eyebrow:"ماڵپەڕی فەرمی",
 name:"نیهاد ئاراس کەریم",
 role:"نووسەر و ڕاڤەکاری سیاسی",
@@ -894,6 +906,10 @@ navArticles:"Articles",
 navTopics:"Sections",
 navAbout:"About",
 navContact:"Contact",
+navSend:"Send a story",
+aboutMore:"More about me →",
+noResults:"No articles found.",
+searchHint:"Search articles…",
 eyebrow:"OFFICIAL WEBSITE",
 name:"Nihad Aras Kareem",
 role:"Writer & Political Commentator",
@@ -924,6 +940,10 @@ navArticles:"المقالات",
 navTopics:"الأقسام",
 navAbout:"من أنا",
 navContact:"اتصل بي",
+navSend:"أرسل موضوعاً",
+aboutMore:"المزيد عني ←",
+noResults:"لم يُعثر على مقالات.",
+searchHint:"ابحث في المقالات…",
 eyebrow:"الموقع الرسمي",
 name:"نهاد آراس كريم",
 role:"كاتب ومحلل سياسي",
@@ -947,6 +967,23 @@ footer:"منصة مستقلة للأخبار والتحليل السياسي",
 facebookBtn:"تابعني على فيسبوك"
 }
 };
+
+function normalize(t){
+return t.toLowerCase().replace(/[يى]/g,"ی").replace(/ك/g,"ک").replace(/[أإ]/g,"ا").replace(/\u200c/g,"");
+}
+
+function filterArticles(){
+const q=normalize(document.getElementById("search").value.trim());
+let shown=0;
+document.querySelectorAll("#postList .post-card").forEach((card,i)=>{
+const a=articles[i];
+const match=!q||normalize([...a.ku,...a.en,...a.ar].join(" ")).includes(q);
+card.style.display=match?"":"none";
+if(match)shown++;
+});
+document.getElementById("noResults").hidden=shown>0;
+}
+document.getElementById("search").addEventListener("input",filterArticles);
 
 function renderArticles(lang){
 const list=document.getElementById("postList");
@@ -1023,6 +1060,11 @@ element.textContent=value;
 });
 
 renderArticles(lang);
+const search=document.getElementById("search");
+search.placeholder=translations[lang].searchHint;
+search.setAttribute("aria-label",translations[lang].searchHint);
+document.querySelectorAll("[data-page]").forEach(a=>a.href=a.dataset.page+"?lang="+lang);
+filterArticles();
 }
 
 document.querySelectorAll("[data-lang]").forEach(button=>{
