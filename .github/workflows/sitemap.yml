@@ -1,0 +1,49 @@
+name: Update sitemap
+on:
+  push:
+    branches: [main]
+    paths: ['**.html']
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+jobs:
+  sitemap:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build sitemap.xml
+        run: |
+          python3 - <<'PY'
+          import glob, re
+          from urllib.parse import quote
+          from xml.sax.saxutils import escape
+          base = "https://nihadkareem.com/"
+          urls = []
+          for f in sorted(glob.glob("*.html")) + sorted(glob.glob("articles/*.html")):
+              html = open(f, encoding="utf-8", errors="ignore").read()
+              if re.search(r'<meta[^>]*noindex', html, re.I):
+                  continue
+              url = base if f == "index.html" else base + quote(f)
+              m = re.search(r'<link[^>]*rel="canonical"[^>]*href="([^"]+)"', html, re.I)
+              # skip copies that point to another page
+              if m and m.group(1) != url:
+                  continue
+              urls.append(url)
+          with open("sitemap.xml", "w", encoding="utf-8") as out:
+              out.write('<?xml version="1.0" encoding="UTF-8"?>\n')
+              out.write('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n')
+              for u in urls:
+                  out.write(f"  <url><loc>{escape(u)}</loc></url>\n")
+              out.write("</urlset>\n")
+          PY
+      - name: Save and republish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git diff --quiet sitemap.xml && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Update sitemap" sitemap.xml
+          git push
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"
